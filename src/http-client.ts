@@ -28,7 +28,7 @@ const DEFAULT_RETRY_DELAY = 500;
 const DEFAULT_MAX_RETRY_DELAY = 30_000;
 const DEFAULT_TIMEOUT = 60_000;
 const RETRYABLE_STATUS_CODES = new Set([429, 500, 503, 504]);
-const SDK_VERSION = "0.1.0";
+const SDK_VERSION = "0.1.1";
 
 export interface HttpResponse<T> {
   data: T;
@@ -213,7 +213,9 @@ export class HttpClient {
   }
 
   private buildUrl(path: string, query?: Record<string, unknown>): string {
-    const base = `${this.baseUrl}${path}`;
+    const isAbsoluteUrl = /^https?:\/\//i.test(path);
+    const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+    const base = isAbsoluteUrl ? path : `${this.baseUrl}${normalizedPath}`;
     if (!query) return base;
 
     const params = new URLSearchParams();
@@ -301,9 +303,7 @@ export class HttpClient {
           opts,
         );
       case 503: {
-        const retryAfter = headers["retry-after"]
-          ? parseInt(headers["retry-after"], 10)
-          : undefined;
+        const retryAfter = parseRetryAfterHeader(headers["retry-after"]);
         return new ServiceUnavailableError(parsed.message, retryAfter, opts);
       }
       case 504:
@@ -337,7 +337,7 @@ function parseRateLimitHeaders(headers: Record<string, string>): RateLimitInfo {
     scope: headers["x-ratelimit-scope"] as RateLimitInfo["scope"],
     concurrencyLimit: maybeInt(headers["x-ratelimit-concurrency-limit"]),
     concurrencyRemaining: maybeInt(headers["x-ratelimit-concurrency-remaining"]),
-    retryAfter: maybeInt(headers["retry-after"]),
+    retryAfter: parseRetryAfterHeader(headers["retry-after"]),
   };
 }
 
@@ -345,6 +345,23 @@ function maybeInt(val: string | undefined): number | undefined {
   if (val === undefined) return undefined;
   const n = parseInt(val, 10);
   return Number.isNaN(n) ? undefined : n;
+}
+
+function parseRetryAfterHeader(val: string | undefined): number | undefined {
+  if (val === undefined) return undefined;
+
+  const seconds = maybeInt(val);
+  if (seconds !== undefined && seconds >= 0) {
+    return seconds;
+  }
+
+  const timestamp = Date.parse(val);
+  if (Number.isNaN(timestamp)) {
+    return undefined;
+  }
+
+  const secondsUntil = Math.ceil((timestamp - Date.now()) / 1000);
+  return Math.max(secondsUntil, 0);
 }
 
 interface ParsedError {
@@ -397,8 +414,37 @@ function normalizeHeaderKeyMap(headers: Record<string, string>): Set<string> {
 }
 
 function isNetworkError(err: unknown): boolean {
-  if (err instanceof TypeError) return true;
-  if (err instanceof Error && err.message.includes("fetch")) return true;
+  if (!(err instanceof Error)) return false;
+
+  const message = err.message.toLowerCase();
+  const hasNetworkSignal =
+    message.includes("fetch") ||
+    message.includes("network") ||
+    message.includes("econnreset") ||
+    message.includes("enotfound") ||
+    message.includes("econnrefused") ||
+    message.includes("etimedout");
+
+  if (err instanceof TypeError) {
+    return hasNetworkSignal;
+  }
+
+  if (err.name === "NetworkError") {
+    return true;
+  }
+
+  if (err.cause instanceof Error) {
+    const causeMessage = err.cause.message.toLowerCase();
+    return (
+      causeMessage.includes("fetch") ||
+      causeMessage.includes("network") ||
+      causeMessage.includes("econnreset") ||
+      causeMessage.includes("enotfound") ||
+      causeMessage.includes("econnrefused") ||
+      causeMessage.includes("etimedout")
+    );
+  }
+
   return false;
 }
 

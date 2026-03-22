@@ -98,6 +98,19 @@ describe("HttpClient", () => {
     expect(call[0]).toBe("https://test.api.com/v1/test");
   });
 
+  it("normalizes paths without a leading slash", async () => {
+    globalThis.fetch = mockFetch(200, {});
+
+    const client = new HttpClient(TEST_KEY, {
+      baseUrl: "https://test.api.com",
+      maxRetries: 0,
+    });
+    await client.get("v1/test");
+
+    const call = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    expect(call[0]).toBe("https://test.api.com/v1/test");
+  });
+
   describe("error mapping", () => {
     const errorBody = (code: string, message: string, details?: unknown) => ({
       success: false,
@@ -216,6 +229,24 @@ describe("HttpClient", () => {
       }
     });
 
+    it("parses Retry-After date format on 503", async () => {
+      vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
+      globalThis.fetch = mockFetch(
+        503,
+        errorBody("service_unavailable", "Down"),
+        { "Retry-After": "Thu, 01 Jan 2026 00:00:30 GMT" },
+      );
+
+      const client = new HttpClient(TEST_KEY, { maxRetries: 0 });
+      try {
+        await client.get("/v1/test");
+        expect.fail("Should have thrown");
+      } catch (err) {
+        expect(err).toBeInstanceOf(ServiceUnavailableError);
+        expect((err as ServiceUnavailableError).retryAfter).toBe(30);
+      }
+    });
+
     it("maps 504 to GatewayTimeoutError", async () => {
       globalThis.fetch = mockFetch(504, errorBody("gateway_timeout", "Timeout"));
       const client = new HttpClient(TEST_KEY, { maxRetries: 0 });
@@ -244,6 +275,19 @@ describe("HttpClient", () => {
       expect(onResponse.mock.calls[0]![0].status).toBe(200);
       expect(typeof onResponse.mock.calls[0]![0].durationMs).toBe("number");
     });
+
+    it("does not classify hook TypeError as a ConnectionError", async () => {
+      globalThis.fetch = mockFetch(200, { ok: true });
+
+      const client = new HttpClient(TEST_KEY, {
+        maxRetries: 0,
+        onResponse: () => {
+          throw new TypeError("Hook exploded");
+        },
+      });
+
+      await expect(client.get("/v1/test")).rejects.toThrow("Hook exploded");
+    });
   });
 
   describe("rate limit header parsing", () => {
@@ -265,6 +309,18 @@ describe("HttpClient", () => {
       expect(result.rateLimitInfo.scope).toBe("rps");
       expect(result.rateLimitInfo.concurrencyLimit).toBe(20);
       expect(result.rateLimitInfo.concurrencyRemaining).toBe(15);
+    });
+
+    it("parses Retry-After HTTP-date headers", async () => {
+      vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
+      globalThis.fetch = mockFetch(200, { ok: true }, {
+        "Retry-After": "Thu, 01 Jan 2026 00:00:10 GMT",
+      });
+
+      const client = new HttpClient(TEST_KEY, { maxRetries: 0 });
+      const result = await client.get("/v1/test");
+
+      expect(result.rateLimitInfo.retryAfter).toBe(10);
     });
   });
 });
