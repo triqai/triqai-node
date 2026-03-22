@@ -1,0 +1,71 @@
+{
+  "name": "triqai",
+  "version": "0.1.0",
+  "description": "Official TypeScript SDK for the Triqai Transaction Enrichment API",
+  "author": "Triqai <hello@triqai.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/triqai/triqai-node",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/triqai/triqai-node.git"
+  },
+  "bugs": {
+    "url": "https://github.com/triqai/triqai-node/issues"
+  },
+  "keywords": [
+    "triqai",
+    "transaction",
+    "enrichment",
+    "fintech",
+    "banking",
+    "categorization",
+    "merchant",
+    "sdk",
+    "api"
+  ],
+  "sideEffects": false,
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "openapi-public.yaml",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "generate": "node scripts/generate-types.mjs",
+    "generate:from-api": "node scripts/generate-types.mjs --from-api",
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.6.1",
+    "tsup": "^8.4.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0",
+    "yaml": "^2.7.0"
+  }
+}
