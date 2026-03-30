@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Triqai Transaction Enrichment API
-  version: 1.1.9
+  version: 1.1.10
   description: |
     The Triqai API provides transaction enrichment capabilities for financial applications.
 
@@ -965,8 +965,22 @@ components:
           maximum: 100
         reasons:
           type: array
+          description: |
+            Confidence explanation tags. This list is dynamic and may evolve over time.
           items:
             type: string
+            description: |
+              Non-exhaustive confidence reason tag.
+            examples:
+              - known_processor_match
+              - results_contradict
+              - ambiguous_entity
+              - broad_merchant_name
+              - venue_or_attraction
+              - merchant_location_crosscheck_corrected
+              - merchant_location_crosscheck_recovered
+              - merchant_location_mismatch
+              - geo_mismatch
 
     CategoryCode:
       type: object
@@ -1038,16 +1052,6 @@ components:
           oneOf:
             - $ref: '#/components/schemas/SubscriptionType'
             - type: 'null'
-
-    TransactionChannel:
-      type: string
-      enum:
-        - in_store
-        - online
-        - mobile_app
-        - atm
-        - bank_transfer
-        - unknown
 
     Coordinates:
       type: object
@@ -1278,15 +1282,12 @@ components:
       required:
         - category
         - subscription
-        - channel
         - confidence
       properties:
         category:
           $ref: '#/components/schemas/CategoryStructure'
         subscription:
           $ref: '#/components/schemas/Subscription'
-        channel:
-          $ref: '#/components/schemas/TransactionChannel'
         confidence:
           $ref: '#/components/schemas/ConfidenceWithReasons'
 
@@ -1631,7 +1632,6 @@ components:
         - transaction.subscription
         - transaction.subscription.recurring
         - transaction.subscription.type
-        - transaction.channel
         - transaction.confidence
         - entities
         - entities.merchant

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-03-30
+
+### Changed
+
+- Synced SDK types with the latest Triqai API schema from `openapi-public.yaml`.
+- Removed `TransactionChannel` from exported SDK types after API removal of `data.transaction.channel`.
+- Updated transaction test fixtures to reflect the current enrichment response structure.
+
+### Notes
+
+- Confidence reason tags remain typed as `string[]` and support newly introduced reasons (for example `venue_or_attraction`, `merchant_location_crosscheck_corrected`, `merchant_location_crosscheck_recovered`, `merchant_location_mismatch`, and `geo_mismatch`).
+
 ## [0.1.1] - 2026-03-22
 
 ### Fixed

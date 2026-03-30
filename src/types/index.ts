@@ -25,7 +25,6 @@ export type EnrichMeta = components["schemas"]["EnrichMeta"];
 
 export type TransactionData = components["schemas"]["TransactionData"];
 export type TransactionType = components["schemas"]["TransactionType"];
-export type TransactionChannel = components["schemas"]["TransactionChannel"];
 export type TransactionRecord = components["schemas"]["TransactionRecord"];
 export type EnrichedTransaction = components["schemas"]["EnrichedTransaction"];
 export type TransactionPagination = components["schemas"]["TransactionPagination"];
