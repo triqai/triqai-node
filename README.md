@@ -92,6 +92,11 @@ const result = await triqai.transactions.enrich({
     },
   },
 });
+
+// API v1.1.11+: `data.transaction.channel` is no longer returned.
+// Confidence reasons are dynamic and may include tags like:
+// `venue_or_attraction`, `merchant_location_crosscheck_corrected`,
+// `merchant_location_crosscheck_recovered`, `merchant_location_mismatch`, `geo_mismatch`.
 ```
 
 #### Enrich with idempotency
@@ -341,7 +346,6 @@ import type {
   CategoryInfo,
   EntityResult,
   TransactionType,
-  TransactionChannel,
   EnrichmentFieldPath,
 } from "triqai";
 ```

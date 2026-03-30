@@ -52,7 +52,6 @@ export type {
   // Transaction types
   TransactionData,
   TransactionType,
-  TransactionChannel,
   TransactionRecord,
   EnrichedTransaction,
   TransactionPagination,
