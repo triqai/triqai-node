@@ -965,8 +965,22 @@ components:
           maximum: 100
         reasons:
           type: array
+          description: |
+            Confidence explanation tags. This list is dynamic and may evolve over time.
           items:
             type: string
+            description: |
+              Non-exhaustive confidence reason tag.
+            examples:
+              - known_processor_match
+              - results_contradict
+              - ambiguous_entity
+              - broad_merchant_name
+              - venue_or_attraction
+              - merchant_location_crosscheck_corrected
+              - merchant_location_crosscheck_recovered
+              - merchant_location_mismatch
+              - geo_mismatch
 
     CategoryCode:
       type: object

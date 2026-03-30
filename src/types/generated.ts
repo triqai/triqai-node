@@ -292,6 +292,7 @@ export type components = {
             success: false;
         };
         ConfidenceWithReasons: {
+            /** @description Confidence explanation tags. This list is dynamic and may evolve over time. */
             reasons: string[];
             value: number;
         };

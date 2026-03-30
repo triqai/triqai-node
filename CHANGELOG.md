@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-03-30
+
 ### Changed
 
 - Synced SDK types with the latest Triqai API schema from `openapi-public.yaml`.
