@@ -64,10 +64,8 @@ export type {
   CategoryCode,
   CategoryInfo,
   CategoryListResponse,
-  // Confidence / subscription
+  // Confidence
   ConfidenceWithReasons,
-  Subscription,
-  SubscriptionType,
   // Entity types
   EntityResult,
   MerchantData,

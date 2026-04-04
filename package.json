@@ -1,16 +1,16 @@
 {
   "name": "triqai",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Official TypeScript SDK for the Triqai Transaction Enrichment API",
   "author": "Triqai <hello@triqai.com>",
   "license": "MIT",
-  "homepage": "https://github.com/triqai/triqai-node",
+  "homepage": "https://github.com/triqai/typescript-sdk",
   "repository": {
     "type": "git",
-    "url": "https://github.com/triqai/triqai-node.git"
+    "url": "git+https://github.com/triqai/typescript-sdk.git"
   },
   "bugs": {
-    "url": "https://github.com/triqai/triqai-node/issues"
+    "url": "https://github.com/triqai/typescript-sdk/issues"
   },
   "keywords": [
     "triqai",

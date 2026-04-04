@@ -292,7 +292,6 @@ export type components = {
             success: false;
         };
         ConfidenceWithReasons: {
-            /** @description Confidence explanation tags. This list is dynamic and may evolve over time. */
             reasons: string[];
             value: number;
         };
@@ -339,7 +338,7 @@ export type components = {
         /** @enum {string} */
         EnrichmentErrorCode: "location_timeout" | "merchant_scrape_failed" | "processor_lookup_failed" | "rate_limited" | "internal_error" | "title_dissection_failed";
         /** @enum {string} */
-        EnrichmentFieldPath: "transaction" | "transaction.category" | "transaction.category.primary" | "transaction.category.primary.name" | "transaction.category.primary.code" | "transaction.category.primary.code.mcc" | "transaction.category.primary.code.sic" | "transaction.category.primary.code.naics" | "transaction.category.secondary" | "transaction.category.secondary.name" | "transaction.category.secondary.code" | "transaction.category.secondary.code.mcc" | "transaction.category.secondary.code.sic" | "transaction.category.secondary.code.naics" | "transaction.category.tertiary" | "transaction.category.tertiary.name" | "transaction.category.tertiary.code" | "transaction.category.tertiary.code.mcc" | "transaction.category.tertiary.code.sic" | "transaction.category.tertiary.code.naics" | "transaction.category.confidence" | "transaction.subscription" | "transaction.subscription.recurring" | "transaction.subscription.type" | "transaction.confidence" | "entities" | "entities.merchant" | "entities.merchant.data" | "entities.merchant.data.name" | "entities.merchant.data.icon" | "entities.merchant.data.website" | "entities.merchant.data.description" | "entities.location" | "entities.location.data" | "entities.location.data.name" | "entities.location.data.formatted" | "entities.location.data.structured" | "entities.location.data.structured.city" | "entities.location.data.structured.country" | "entities.intermediary" | "entities.intermediary.data" | "entities.intermediary.data.name" | "entities.intermediary.data.icon" | "entities.person" | "entities.person.data" | "entities.person.data.displayName";
+        EnrichmentFieldPath: "transaction" | "transaction.category" | "transaction.category.primary" | "transaction.category.primary.name" | "transaction.category.primary.code" | "transaction.category.primary.code.mcc" | "transaction.category.primary.code.sic" | "transaction.category.primary.code.naics" | "transaction.category.secondary" | "transaction.category.secondary.name" | "transaction.category.secondary.code" | "transaction.category.secondary.code.mcc" | "transaction.category.secondary.code.sic" | "transaction.category.secondary.code.naics" | "transaction.category.tertiary" | "transaction.category.tertiary.name" | "transaction.category.tertiary.code" | "transaction.category.tertiary.code.mcc" | "transaction.category.tertiary.code.sic" | "transaction.category.tertiary.code.naics" | "transaction.category.confidence" | "transaction.confidence" | "entities" | "entities.merchant" | "entities.merchant.data" | "entities.merchant.data.name" | "entities.merchant.data.icon" | "entities.merchant.data.website" | "entities.merchant.data.description" | "entities.location" | "entities.location.data" | "entities.location.data.name" | "entities.location.data.formatted" | "entities.location.data.structured" | "entities.location.data.structured.city" | "entities.location.data.structured.country" | "entities.intermediary" | "entities.intermediary.data" | "entities.intermediary.data.name" | "entities.intermediary.data.icon" | "entities.person" | "entities.person.data" | "entities.person.data.displayName";
         /** @description Disable extraction of specific entity types from the transaction title. */
         EnrichmentFilterOptions: {
             /** @description When `true`, intermediary (payment processor) extraction is skipped. */
@@ -554,11 +553,19 @@ export type components = {
             /** @description Intermediary display name for lookup. */
             name?: string;
         } | unknown | unknown | unknown;
-        /** @description Supply known location context to improve enrichment accuracy. */
+        /**
+         * @description Supply known location context to improve enrichment accuracy.
+         *     When `coordinates` are provided and `cityName` is not set, the API resolves them to a
+         *     place name via reverse-geocoding and uses it as a location hint for AI title dissection.
+         */
         PrefilledLocation: {
             /** @description City name where the transaction occurred. */
             cityName?: string;
-            /** @description GPS coordinates of the transaction. */
+            /**
+             * @description GPS coordinates of the transaction. When provided without `cityName`, coordinates are
+             *     reverse-geocoded to resolve a place name. If no location is detected from transaction
+             *     title text, the reverse-geocoded place becomes the fallback location.
+             */
             coordinates?: {
                 lat: number;
                 lng: number;
@@ -610,16 +617,9 @@ export type components = {
             street: string;
             timezone: string;
         };
-        Subscription: {
-            recurring: boolean;
-            type: components["schemas"]["SubscriptionType"] | null;
-        };
-        /** @enum {string} */
-        SubscriptionType: "streaming" | "software" | "news" | "fitness" | "mobile" | "gaming" | "utilities" | "other";
         TransactionData: {
             category: components["schemas"]["CategoryStructure"];
             confidence: components["schemas"]["ConfidenceWithReasons"];
-            subscription: components["schemas"]["Subscription"];
         };
         TransactionDetailResponse: {
             data: {

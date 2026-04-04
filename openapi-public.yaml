@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Triqai Transaction Enrichment API
-  version: 1.1.10
+  version: 1.3.0
   description: |
     The Triqai API provides transaction enrichment capabilities for financial applications.
 
@@ -887,7 +887,10 @@ components:
 
     PrefilledLocation:
       type: object
-      description: Supply known location context to improve enrichment accuracy.
+      description: |
+        Supply known location context to improve enrichment accuracy.
+        When `coordinates` are provided and `cityName` is not set, the API resolves them to a
+        place name via reverse-geocoding and uses it as a location hint for AI title dissection.
       properties:
         cityName:
           type: string
@@ -897,7 +900,10 @@ components:
           description: Whether the transaction happened at a physical location.
         coordinates:
           type: object
-          description: GPS coordinates of the transaction.
+          description: |
+            GPS coordinates of the transaction. When provided without `cityName`, coordinates are
+            reverse-geocoded to resolve a place name. If no location is detected from transaction
+            title text, the reverse-geocoded place becomes the fallback location.
           required:
             - lat
             - lng
@@ -965,22 +971,8 @@ components:
           maximum: 100
         reasons:
           type: array
-          description: |
-            Confidence explanation tags. This list is dynamic and may evolve over time.
           items:
             type: string
-            description: |
-              Non-exhaustive confidence reason tag.
-            examples:
-              - known_processor_match
-              - results_contradict
-              - ambiguous_entity
-              - broad_merchant_name
-              - venue_or_attraction
-              - merchant_location_crosscheck_corrected
-              - merchant_location_crosscheck_recovered
-              - merchant_location_mismatch
-              - geo_mismatch
 
     CategoryCode:
       type: object
@@ -1027,31 +1019,6 @@ components:
             - type: 'null'
         confidence:
           $ref: '#/components/schemas/ConfidenceWithReasons'
-
-    SubscriptionType:
-      type: string
-      enum:
-        - streaming
-        - software
-        - news
-        - fitness
-        - mobile
-        - gaming
-        - utilities
-        - other
-
-    Subscription:
-      type: object
-      required:
-        - recurring
-        - type
-      properties:
-        recurring:
-          type: boolean
-        type:
-          oneOf:
-            - $ref: '#/components/schemas/SubscriptionType'
-            - type: 'null'
 
     Coordinates:
       type: object
@@ -1281,13 +1248,10 @@ components:
       type: object
       required:
         - category
-        - subscription
         - confidence
       properties:
         category:
           $ref: '#/components/schemas/CategoryStructure'
-        subscription:
-          $ref: '#/components/schemas/Subscription'
         confidence:
           $ref: '#/components/schemas/ConfidenceWithReasons'
 
@@ -1629,9 +1593,6 @@ components:
         - transaction.category.tertiary.code.sic
         - transaction.category.tertiary.code.naics
         - transaction.category.confidence
-        - transaction.subscription
-        - transaction.subscription.recurring
-        - transaction.subscription.type
         - transaction.confidence
         - entities
         - entities.merchant

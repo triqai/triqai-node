@@ -26,7 +26,6 @@ describe("Transactions resource", () => {
       data: {
         transaction: {
           category: { primary: { name: "Food", code: { mcc: 5812, sic: 5812, naics: 722515 } }, secondary: null, tertiary: null, confidence: { value: 90, reasons: [] } },
-          subscription: { recurring: false, type: null },
           confidence: { value: 85, reasons: [] },
         },
         entities: [],
@@ -56,7 +55,7 @@ describe("Transactions resource", () => {
     globalThis.fetch = mockFetch(200, {
       success: true,
       partial: false,
-      data: { transaction: { category: { primary: { name: "X", code: { mcc: 0, sic: 0, naics: 0 } }, secondary: null, tertiary: null, confidence: { value: 0, reasons: [] } }, subscription: { recurring: false, type: null }, confidence: { value: 0, reasons: [] } }, entities: [] },
+      data: { transaction: { category: { primary: { name: "X", code: { mcc: 0, sic: 0, naics: 0 } }, secondary: null, tertiary: null, confidence: { value: 0, reasons: [] } }, confidence: { value: 0, reasons: [] } }, entities: [] },
       meta: { generatedAt: "2026-01-01T00:00:00Z", requestId: "r", version: "1", categoryVersion: "1" },
     });
 

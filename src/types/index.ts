@@ -39,8 +39,6 @@ export type CategoryInfo = components["schemas"]["CategoryInfo"];
 export type CategoryListResponse = components["schemas"]["CategoryListResponse"];
 
 export type ConfidenceWithReasons = components["schemas"]["ConfidenceWithReasons"];
-export type Subscription = components["schemas"]["Subscription"];
-export type SubscriptionType = components["schemas"]["SubscriptionType"];
 
 export type EntityResult = components["schemas"]["EntityResult"];
 export type MerchantData = components["schemas"]["MerchantData"];
