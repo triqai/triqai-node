@@ -1,3 +1,7 @@
+> **Migrated to the Triqai monorepo.** This repository is archived for history and rollback. All new code changes and releases come from [`triqai/triqai:main`](https://github.com/triqai/triqai).
+>
+> Workspace: [packages/sdk-node](https://github.com/triqai/triqai/tree/main/packages/sdk-node). See the [migration runbook](https://github.com/triqai/triqai/blob/main/docs/monorepo-migration.md).
+
 # Triqai Node.js SDK
 
 The official Node.js / TypeScript SDK for the [Triqai Transaction Enrichment API](https://docs.triqai.com).
